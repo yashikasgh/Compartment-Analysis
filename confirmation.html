@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Request Status</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; padding: 40px; }
+    .status { font-size: 24px; margin-top: 20px; }
+    .unsafe { color: red; }
+    .safe { color: green; }
+    .reject { color: gray; }
+  </style>
+</head>
+<body>
+  <h2>🚆 Compartment Safety Check</h2>
+  <div id="result" class="status"></div>
+  <a href="/">⬅ Back to Home</a>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const msg = params.get("msg") || "No status";
+    const status = params.get("status");
+
+    const resultDiv = document.getElementById("result");
+    resultDiv.textContent = msg;
+
+    if(status === "unsafe") resultDiv.classList.add("unsafe");
+    else if(status === "reject") resultDiv.classList.add("reject");
+    else resultDiv.classList.add("safe");
+  </script>
+</body>
+</html>

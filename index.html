@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Request Constable</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    .form-container { max-width: 500px; margin: auto; }
+    label { display: block; margin-top: 10px; font-weight: bold; }
+    input, select { width: 100%; padding: 8px; margin-top: 5px; }
+    #preview { margin-top: 15px; max-width: 100%; display: none; }
+    button { margin-top: 15px; padding: 10px; width: 100%; font-size: 16px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="form-container">
+    <h2>🚆 Request Constable (Compartment Check)</h2>
+
+    <form id="uploadForm" enctype="multipart/form-data">
+      <label>Upcoming Station</label>
+      <select id="station" name="station" required>
+        <option value="Kurla">Kurla</option>
+        <option value="Ghatkopar">Ghatkopar</option>
+        <option value="Vikhroli">Vikhroli</option>
+        <option value="Thane">Thane</option>
+      </select>
+
+      <label>Compartment Photo</label>
+      <input type="file" name="image" id="image" accept="image/*" required>
+      <img id="preview" />
+
+      <input type="hidden" id="train" name="train" value="Mumbai Local">
+      <input type="hidden" id="compartment" name="compartment" value="B1">
+      <input type="hidden" id="lat" name="lat">
+      <input type="hidden" id="lon" name="lon">
+
+      <button type="submit">Submit Request</button>
+    </form>
+  </div>
+
+  <script>
+    // show preview
+    document.getElementById("image").addEventListener("change", function(e){
+      const file = e.target.files[0];
+      if(file){
+        const reader = new FileReader();
+        reader.onload = function(ev){
+          const img = document.getElementById("preview");
+          img.src = ev.target.result;
+          img.style.display = "block";
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // get location auto
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        document.getElementById("lat").value = pos.coords.latitude;
+        document.getElementById("lon").value = pos.coords.longitude;
+      },
+      err => console.warn("Location not available", err)
+    );
+
+    // handle form submit
+    document.getElementById("uploadForm").addEventListener("submit", async function(e){
+      e.preventDefault();
+
+      const formData = new FormData(this);
+      const res = await fetch("/analyze", { method:"POST", body: formData });
+      const data = await res.json();
+
+      // redirect to confirmation page
+      window.location.href = `/confirmation.html?msg=${encodeURIComponent(data.message)}&status=${data.status}`;
+    });
+  </script>
+</body>
+</html>

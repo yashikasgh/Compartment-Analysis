@@ -1,0 +1,29 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"/></head>
+<body>
+  <h2>Admin Dashboard - Alerts</h2>
+  <table border="1" id="tbl">
+    <thead><tr><th>ID</th><th>Time</th><th>Train</th><th>Comp</th><th>Count</th><th>Status</th><th>Image</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    async function load(){
+      const res = await fetch('/alerts');
+      const alerts = await res.json();
+      const tbody = document.querySelector('#tbl tbody');
+      tbody.innerHTML = '';
+      for(const a of alerts){
+        const tr = document.createElement('tr');
+        const ts = new Date(a.time*1000).toLocaleString();
+        const imgLink = a.image ? `<a href="/uploads/${a.image}" target="_blank">view</a>` : '';
+        tr.innerHTML = `<td>${a.id}</td><td>${ts}</td><td>${a.train}</td><td>${a.compartment}</td><td>${a.people_count}</td><td>${a.status}</td><td>${imgLink}</td>`;
+        tbody.appendChild(tr);
+      }
+    }
+    load();
+    setInterval(load, 3000); // refresh every 3s
+  </script>
+</body>
+</html>
